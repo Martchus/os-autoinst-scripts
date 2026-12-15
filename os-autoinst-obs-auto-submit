@@ -1255,17 +1255,6 @@ def _run_submissions(  # ruff: ignore[complex-structure, too-many-branches, too-
 
     os.chdir(original_dir)
 
-    # Cleanup obs project
-    if (force or not pathlib.Path("job_post_skip_submission").exists()) and not no_push:
-        cleanup_cmd = ["cleanup-obs-project", "devel:openQA:testing", "I am sure"]
-        if dry_run:
-            log.info("[dry-run] Would execute: %s", " ".join(cleanup_cmd))
-        else:
-            try:
-                _run_cmd(cleanup_cmd, check=True)
-            except (subprocess.SubprocessError, OSError) as e:
-                log.warning("cleanup-obs-project failed: %s", e)
-
 
 @app.command()
 def main(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]

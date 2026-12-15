@@ -663,6 +663,39 @@ def test_run_submissions_work_dir_and_no_push(
     assert mock_submitter.call_args.kwargs["dir"] == work_dir.resolve()
 
 
+def test_run_submissions_does_not_clean_up_staging_project(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, mocker: MockerFixture
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    mock_submitter = mocker.patch("auto_submit.AutoSubmitter")
+    instance = mock_submitter.return_value
+    instance.handle_auto_submit.return_value = True
+    instance.failed_packages = []
+    mock_run = mocker.patch("subprocess.run")
+
+    auto_submit._run_submissions(
+        src_project="devel:openQA",
+        dst_project="devel:openQA:tested",
+        staging_project="devel:openQA:testing",
+        submit_target="none",
+        dry_run=False,
+        force=False,
+        osc_poll_interval=2,
+        osc_build_start_poll_tries=90,
+        throttle_days=2,
+        throttle_days_leap_16=7,
+        git_user="user",
+        submit_target_extra="none",
+        packages="pkg1",
+        skip_wait_for_build=True,
+        cleanup_dir=True,
+    )
+
+    cmds = [" ".join(call.args[0]) for call in mock_run.call_args_list]
+    # packages another pipeline may have released in the meantime must survive
+    assert not [cmd for cmd in cmds if "cleanup-obs-project" in cmd]
+
+
 def test_run_osc_cmd_error_logging(caplog: pytest.LogCaptureFixture, mocker: MockerFixture) -> None:
     mock_run = mocker.patch(
         "auto_submit.subprocess.run",
