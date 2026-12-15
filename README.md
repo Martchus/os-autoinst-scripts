@@ -376,11 +376,13 @@ The sequence is as follows:
        packages to test and submit. (Skipped if `devel:openQA:testing` is not
        empty, indicating pending tests.)
     3. Schedule openQA jobs to test packages in `devel:openQA:testing` (or
-       `devel:openQA` if the previous step was skipped).
+       `devel:openQA` if the previous step was skipped or no snapshot could be
+       created).
 2. `monitor-openqa_job`: Monitors tests triggered by `trigger-openqa_in_openqa`.
     1. Wait until tests have finished.
     2. Delete staged packages from `devel:openQA:testing` if tests failed and
-       abort further steps.
+       abort further steps. (Skipped if the trigger reported that it did not use
+       the staging project so packages of another pipeline are not touched.)
 3. `os-autoinst-obs-auto-submit`: Submits packages tested in previous steps to
    openSUSE Tumbleweed and Leap.
     1. Update packages in `devel:openQA:tested` based on `devel:openQA:testing`.
@@ -388,6 +390,7 @@ The sequence is as follows:
     3. Submit packages to each target (`openSUSE:Factory`, `openSUSE:Leap:…`).
         * Check out and update the corresponding Git repository if the target
           is managed in Git.
+        * Delete the package from `devel:openQA:testing` afterwards.
 
 This is meant to provide an overview. Check out the help text of the individual
 scripts for details.
